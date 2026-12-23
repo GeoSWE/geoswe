@@ -36,11 +36,11 @@ GPUs with `mpi4py`, and falls back to NumPy on the CPU for prototyping and CI.
 
 | | |
 |---|---|
-| **Continental domains on one node** | A 72-hour Hurricane Helene scenario over CONUS at 30 m (8.88 billion active cells, 207-gauge coastal boundary) runs on eight H100 GPUs in 10.8 h; Florida at 10 m (1.78 billion active cells) on four GPUs in 9.5 h. |
-| **Fastest and leanest in a four-code benchmark** | On a 214-million-cell county case against TRITON, SynxFlow, and SERGHEI, GeoSWE's active-cell configuration has the lowest wall time and GPU memory at every GPU count: 3.5 to 3.9 times faster and 1.5 to 1.9 times leaner than the nearest peer, with pairwise CSI near 0.99. |
-| **Compression costs no steps and little depth** | On the standing-tide case, dense and compressed runs take identical step counts (16,051). With every cell active, which isolates the storage layout, depths agree to 0.05 cm RMSE (CSI 1.000); with the terrain-selected active set, the configuration whose speedup is quoted above, to 1.36 cm (0.02 cm on the rain-driven variant). |
-| **Near-ideal scaling** | 99.5 % weak-scaling efficiency at 16 H100 GPUs (10.24 billion cells) and 98.8 % at 32 Blackwell MIG slices across two nodes (20.48 billion cells). |
-| **Thin-film accuracy** | On a steady rained slope with a high-accuracy reference solution, GeoSWE stays within 1 % of the reference film depth, where TRITON and SERGHEI depart by tens of percent. SynxFlow matches it to about 1 %, which is the point: it shares the surface-reconstruction bed treatment. |
+| **Continental domains on one node** | 72 hours of Hurricane Helene over CONUS at 30 m (8.88 billion active cells) take 8.9 h on eight RTX PRO 6000 GPUs; Florida at 10 m (1.78 billion active cells) takes 6.8 h on four. |
+| **Fastest and leanest in a four-code benchmark** | On a 214-million-cell county case, GeoSWE's active-cell configuration has the lowest time per step and GPU memory at every GPU count: 3.5 to 3.9 times faster and 1.5 to 1.9 times leaner than TRITON, the next-fastest code, on 59 % of its cells. Pairwise CSI of the four codes is 0.98 to 0.99. |
+| **Compression costs no steps and little depth** | Compressed and dense runs take the same number of steps, and their maximum depths agree to 0.007 cm RMSE. Keeping only the active cells raises this to 1.4 cm in the standing-tide case and 6 cm in the rain-driven case. |
+| **Near-ideal scaling** | About 99 % weak-scaling efficiency at 16 H100 GPUs (10.24 billion cells) and at 32 Blackwell MIG slices (20.48 billion cells), each across two nodes. |
+| **Thin-film accuracy** | On a steady rained slope, the mean depth error is about 1 % or less for GeoSWE and SynxFlow and 11 to 53 % for TRITON and SERGHEI. |
 
 The application runs are computational demonstrations under stated, uncalibrated settings, not validated flood hindcasts.
 
@@ -50,13 +50,13 @@ The application runs are computational demonstrations under stated, uncalibrated
 
 *(a) Per-step wall time against peak GPU memory per rank for each code's fastest configuration on the 3 m Pinellas County benchmark (1, 2, and 4 GPUs; large marker = 4 GPUs). (b) Depth error against the steady shallow-water reference on a uniformly rained slope.*
 
-Comparison codes as benchmarked: TRITON (commit `ec35bc4`), SERGHEI (commit `39a10f2`), and SynxFlow 1.0.2; all four in fp32 at CFL 0.5, first-order well-balanced schemes, same H100 node, identical inputs. The wet/dry floor is the one setting not held common: GeoSWE runs at 1e-6 m, SERGHEI's `dryDepth` was raised from 1 mm to 5 mm to stop a time-step collapse, and TRITON ran at its best-matched `hextra = 1e-2`. Builds, decks, and patches are in the paper's reproducibility appendix.
+Comparison codes: TRITON (commit `ec35bc4`), SERGHEI (commit `39a10f2`), and SynxFlow 1.0.2, all with identical inputs in fp32 at CFL 0.5 on one type of H100 node. Outer boundaries and wet/dry floors differ: the floor is 1e-6 m for GeoSWE, 1 mm for TRITON (its default), and 5 mm for SERGHEI, whose time step collapses at 1 mm. The paper's reproducibility appendix gives builds, decks, and patches.
 
 ## How it scales
 
 <p align="center"><img src="https://raw.githubusercontent.com/GeoSWE/geoswe/main/docs/images/scaling.png" alt="Strong scaling, weak scaling, and memory per rank on 1 to 16 H100 GPUs" width="900"></p>
 
-*Dense and flat storage layouts on an everywhere-wet synthetic domain, 640 million cells per GPU, 1 to 16 H100 GPUs across two nodes. Strong scaling reaches 15.5x on 16 GPUs for the flat layout; weak scaling stays above 99 %.*
+*Dense and flat storage layouts on an everywhere-wet synthetic domain, 640 million cells per GPU, 1 to 16 H100 GPUs across two nodes. The flat layout reaches 15.5x on 16 GPUs in strong scaling and 99.5 % in weak scaling. The default register-capped kernel takes 19 % less time per step and reaches 98.7 % in weak scaling.*
 
 <p align="center"><img src="https://raw.githubusercontent.com/GeoSWE/geoswe/main/docs/images/scaling_frontier.png" alt="Weak scaling on OLCF Frontier at one billion cells per GPU: 1 to 32 GPUs, and 1 to 128 nodes with 1.024 trillion cells" width="900"></p>
 
