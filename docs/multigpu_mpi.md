@@ -77,7 +77,7 @@ GeoSWE's per-step cost is dominated by the fused right-hand-side kernel; the hal
 exchange is a small, fixed overhead that does not grow with the per-rank domain.
 The result is near-ideal scaling: in the synthetic benchmark, **weak scaling**
 (fixed work per GPU) holds 99.5 % efficiency at 16 H100 GPUs and 10.24 billion
-cells (98.8 % at 32 Blackwell MIG slices and 20.48 billion cells), and **strong
+cells (98.9 % at 32 RTX PRO 6000 GPUs and 20.48 billion cells), and **strong
 scaling** (fixed total problem) reaches 15.5x on 16 H100 GPUs for the compressed
 path. The only cost that does not shrink with the per-rank domain is the
 inter-rank communication (the scalar `dt` all-reduce plus the halo), so

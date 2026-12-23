@@ -254,7 +254,7 @@ one variable, so measure between them.
    [compressed active-cell mesh](compressed_mesh.md) stores and steps only the
    active cells. Even at constant per-rank work on an everywhere-wet domain,
    where the two tiers hold identical cells, the flat layout is faster per step
-   by a margin that depends on the card: 9 % on the H100 MIG slice of the study
+   by a margin that depends on the card: 9 % on an H100 and 17 % on an RTX PRO 6000
    at 640 M cells per rank, 26 % on one L40S at 320 M. On a real domain it also
    steps only the active cells instead of the whole rectangle.
 3. **`SWE_DENSE_XY=1`** on the dense tier. It maps `threadIdx.x` to the
@@ -322,7 +322,7 @@ hides behind the residual. On the H100 configuration of the synthetic sweep,
 640 M cells per rank holds 99.5 % weak-scaling efficiency at 16 GPUs, and the
 640 M-cell *total* strong-scaling case still reaches 15.5x on those 16 GPUs
 (96.8 %), which is 40 M cells per rank. The full table, including the
-32-slice Blackwell configuration, is in
+runs on 32 RTX PRO 6000 GPUs, is in
 [benchmarks](benchmarks.md#multi-gpu-scaling). Read the two hardware
 configurations separately: they are different machines, not a per-device
 comparison.

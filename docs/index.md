@@ -18,7 +18,7 @@ API works without a GPU for prototyping, teaching, and CI.
 - **Compressed active-cell mesh (GPU):** continental scale on one node:
   all of Florida at 10 m, CONUS at 30 m.
 - **Scales within and across nodes:** 99.5% weak efficiency at 16 H100 GPUs
-  (10.24 B cells) and 98.8% at 32 Blackwell MIG slices across two nodes
+  (10.24 B cells) and 98.9% at 32 RTX PRO 6000 GPUs on four nodes
   (20.48 B cells).
 ```
 

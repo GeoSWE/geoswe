@@ -22,10 +22,10 @@ and the 1 × N partition gives every rank an equal 20 000 × 32 000-cell strip.
 That isolates the solver and halo from real-DEM load imbalance.
 
 **Hardware** the paper runs this sweep on two machines: 1–16 NVIDIA H100 GPUs
-across up to two nodes, and 1–32 RTX PRO 6000 Blackwell MIG `2g.48gb` slices
-across two such nodes. They are separate machines and are not a per-device
-comparison. **Scale** 640 M cells per rank, reaching 10.24 B cells at 16 H100
-ranks and 20.48 B at 32 slices in weak mode.
+across up to two nodes, and 1–32 RTX PRO 6000 GPUs across up to four such
+nodes. They are separate machines and are not a per-device comparison.
+**Scale** 640 M cells per rank, reaching 10.24 B cells at 16 H100 ranks and
+20.48 B at 32 RTX PRO 6000 ranks in weak mode.
 
 ## Sequence
 

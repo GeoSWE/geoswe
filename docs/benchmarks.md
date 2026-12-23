@@ -9,24 +9,25 @@ continental scale.
 On a synthetic uniform domain (so the result isolates the solver and halo from
 real-terrain load imbalance), both storage paths scale near-ideally. The sweep
 was run on two configurations: 1–16 NVIDIA H100 GPUs across two eight-GPU
-nodes, and 1–32 MIG `2g.48gb` slices of RTX PRO 6000 Blackwell GPUs across two
-sixteen-slice nodes, which reaches twice the cell count.
+nodes, and 1–32 RTX PRO 6000 GPUs across four such nodes, which reaches twice the
+cell count.
 
 - **Weak scaling** (640 M cells per GPU): **99.5 %** efficiency for the compressed path
-  at 16 H100 GPUs (**10.24 billion cells**) and **98.8 %** at 32 Blackwell MIG slices
+  at 16 H100 GPUs (**10.24 billion cells**) and **98.9 %** at 32 RTX PRO 6000 GPUs
   (**20.48 billion cells**).
 - **Strong scaling** (640 M cells in total): **15.5×** at 16 H100 GPUs (96.8 %) and
-  **26.5×** at 32 Blackwell slices (82.9 %).
+  **21.8×** at 32 RTX PRO 6000 GPUs (68 %), where each GPU holds only 20 million cells.
 - **Flat-full against dense** (same cells, so this compares the
   [layouts](compressed_mesh.md#three-configurations)): flat-full is **9 %** faster per
-  step on one H100 at 640 M cells (42.2 against 46.0 ms) and 26 % faster on one L40S at
-  320 M cells (22.6 against 28.4 ms).
+  step on one H100 at 640 M cells (42.2 against 46.0 ms), 17 % faster on RTX PRO 6000
+  GPUs at 640 M cells each (30.1 against 35.2 ms), and 26 % faster on one L40S at 320 M
+  cells (22.6 against 28.4 ms).
 - **Register cap:** the H100 numbers above are without the
   [register cap](configuration.md). With it, the default on H100, the compressed path
   takes 19 % less time per step and holds 98.7 % in weak and 93.3 % in strong scaling.
 
-The two machines differ in interconnect and GPU partitioning, so their numbers are not a
-per-device comparison.
+The H100 runs pass halos directly between GPUs, and the RTX PRO 6000 runs pass them through
+host memory, so the numbers are not a per-device comparison.
 
 Reproduce the shape of these curves with `examples/ex05_scaling_bench.py`. See
 [multi-GPU & MPI](multigpu_mpi.md).
@@ -40,9 +41,10 @@ with rainfall ×10:
 
 - **Storage layout:** flat-full and dense take the same number of steps, and their
   maximum depths agree to **0.007 cm RMSE** in the standing-tide case.
-- **Active set:** flat-active differs from dense by 1.36 cm RMSE in the standing-tide
-  case and by 5.97 cm in the rain-driven case, nearly all of it in nearshore water,
-  because rain drains across the edge of the active set.
+- **Active set:** on land, flat-active changes the maximum depths by 1.1 cm RMSE in the
+  standing-tide case and by 1.3 cm in the rain-driven case. Over all active cells, which
+  include the nearshore water at the edge, it is 1.4 cm and 6.0 cm. With the edge 1 km
+  farther out, the last value falls to 1.1 cm.
 - **Speed and memory:** flat-active has the **lowest time per step and GPU memory at
   every GPU count**: 3.5–3.9× faster per step with 1.5–1.9× less memory per GPU than
   TRITON, the next-fastest code, on 59 % of its cells. On the same cells, GeoSWE dense

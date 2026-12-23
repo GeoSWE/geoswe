@@ -38,9 +38,9 @@ GPUs with `mpi4py`, and falls back to NumPy on the CPU for prototyping and CI.
 |---|---|
 | **Continental domains on one node** | 72 hours of Hurricane Helene over CONUS at 30 m (8.88 billion active cells) take 8.9 h on eight RTX PRO 6000 GPUs; Florida at 10 m (1.78 billion active cells) takes 6.8 h on four. |
 | **Fastest and leanest in a four-code benchmark** | On a 214-million-cell county case, GeoSWE's active-cell configuration has the lowest time per step and GPU memory at every GPU count: 3.5 to 3.9 times faster and 1.5 to 1.9 times leaner than TRITON, the next-fastest code, on 59 % of its cells. Pairwise CSI of the four codes is 0.98 to 0.99. |
-| **Compression costs no steps and little depth** | Compressed and dense runs take the same number of steps, and their maximum depths agree to 0.007 cm RMSE. Keeping only the active cells raises this to 1.4 cm in the standing-tide case and 6 cm in the rain-driven case. |
-| **Near-ideal scaling** | About 99 % weak-scaling efficiency at 16 H100 GPUs (10.24 billion cells) and at 32 Blackwell MIG slices (20.48 billion cells), each across two nodes. |
-| **Thin-film accuracy** | On a steady rained slope, the mean depth error is about 1 % or less for GeoSWE and SynxFlow and 11 to 53 % for TRITON and SERGHEI. |
+| **Compression costs no steps and little depth** | Compressed and dense runs take the same number of steps, and their maximum depths agree to 0.007 cm RMSE. Keeping only the active cells changes the maximum depths on land by 1.1 cm in the standing-tide case and 1.3 cm in the rain-driven case, and by more in the nearshore water at the edge of the active set. |
+| **Near-ideal scaling** | About 99 % weak-scaling efficiency on 16 H100 GPUs (10.24 billion cells, two nodes) and on 32 RTX PRO 6000 GPUs (20.48 billion cells, four nodes). |
+| **Thin-film accuracy** | On a steady rained slope, the mean depth error is about 1 % for GeoSWE and SynxFlow and 11 to 53 % for TRITON and SERGHEI. |
 
 The application runs are computational demonstrations under stated, uncalibrated settings, not validated flood hindcasts.
 
