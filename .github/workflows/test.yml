@@ -7,16 +7,12 @@ on:
 
 jobs:
   cpu:
-    name: CPU (NumPy backend) py${{ matrix.python }} / ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    name: CPU (NumPy backend) py${{ matrix.python }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
         python: ["3.10", "3.12", "3.13"]
-        include:                       # one macOS job: its runners are scarce, and queued jobs were cancelled
-          - os: macos-latest
-            python: "3.12"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -35,9 +31,9 @@ jobs:
     # pandas constructors) is reachable from no other job, so every test that
     # touches it is an importorskip that skips: rasterio, pyproj and pandas are
     # installed nowhere above. One job, not another matrix leg, because these
-    # wheels only need one interpreter to be exercised and they cost minutes on
-    # macOS. It still cannot reach runlib/driver.py, which imports pandas, cupy
-    # and mpi4py at module level by design.
+    # wheels only need one interpreter to be exercised. It still cannot reach
+    # runlib/driver.py, which imports pandas, cupy and mpi4py at module level by
+    # design.
     name: CPU with the GIS and forcings extras
     runs-on: ubuntu-latest
     steps:
