@@ -1,9 +1,10 @@
 # GeoSWE on AMD GPUs at OLCF Frontier
 
-Not a case from the paper: the environment, the job script and the results of
-running GeoSWE on AMD GPUs. Frontier's nodes carry four MI250X cards, which the
-system presents as eight devices (GCDs) with 64 GB each; one MPI rank drives one
-GCD. Every timing below is per GCD, that is per half card.
+The environment, the job scripts and the results of running GeoSWE on AMD GPUs.
+The series with equal strips under "Strips sized by GCD speed" below is Figure 8c
+of the paper. Frontier's nodes carry four MI250X cards, which the system presents
+as eight devices (GCDs) with 64 GB each; one MPI rank drives one GCD. Every timing
+below is per GCD, that is per half card.
 [`docs/amd_gpus.md`](../../docs/amd_gpus.md) describes what GeoSWE does
 differently on AMD hardware.
 
