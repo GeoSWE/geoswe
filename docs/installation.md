@@ -2,7 +2,7 @@
 
 GeoSWE needs only **NumPy** to run on the CPU. GPU acceleration, multi-GPU runs,
 and GeoTIFF I/O are opt-in extras. Python 3.10 or newer is required; the test
-suite runs on 3.10, 3.12 and 3.13, on Linux and on macOS.
+suite runs on 3.10, 3.12 and 3.13 on Linux, and on 3.12 on macOS.
 
 ## pip
 
