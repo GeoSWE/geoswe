@@ -17,7 +17,7 @@ from a 3 m coastal county to the conterminous United States on one multi-GPU nod
   <a href="https://doi.org/10.5281/zenodo.23198244"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.23198244.svg" alt="DOI"></a>
 </p>
 
-*Above: 72 hours of Hurricane Helene (September 2024) simulated by the same code on three nested domains: MRMS rainfall in purple, the water depth gained since the start in color, and the NOAA CO-OPS tide gauges that drive the coastal boundary as stars. The CONUS run has no infiltration or drainage. [Full-resolution video (MP4)](https://github.com/GeoSWE/geoswe/blob/main/docs/images/helene_cascade.mp4).*
+*Above: 72 hours of Hurricane Helene (September 2024) simulated by the same code on three nested domains: MRMS rainfall in gray, the water depth gained since the start in blue, and the NOAA CO-OPS tide gauges that drive the coastal boundary as stars. The CONUS run has no infiltration or drainage. [Full-resolution video (MP4)](https://github.com/GeoSWE/geoswe/blob/main/docs/images/helene_cascade.mp4).*
 
 ---
 
