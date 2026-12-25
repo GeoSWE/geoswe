@@ -34,10 +34,9 @@ Where the message carries a number, it is the reduced wave speed. The fused kern
 promotes every non-finite cell to `+Inf` before reducing, so it reports `inf` even when
 the state holds NaNs; the number says nothing about the cause.
 
-An infinity in the state trips every path. A NaN with no infinity beside it does not
-trip the compressed loop, whose reduction drops it: that run completes, with the NaNs
-in its depth field (measured). So on that path,
-[check the result](#check-the-result-not-only-the-exit-status) rather than the exit
+An infinity or a NaN in a wet cell trips every path, at the first time step after it
+appears. One that appears in the last step of a run has no time step after it, so
+[check the result](#check-the-result-not-only-the-exit-status) as well as the exit
 status.
 
 ### What to check

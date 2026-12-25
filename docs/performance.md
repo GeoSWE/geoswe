@@ -142,10 +142,12 @@ Which labels appear tells you which path the step took:
 
 The fused CFL is exact only when nothing touches the active state between the
 update and the next residual, so a run with forcings attached (infiltration, a
-sponge, a ring stage, Green-Ampt, a drain, a clamp, a depth cap or a discharge
+sponge, a stage ring, Green-Ampt, a drain, a clamp, a depth cap or a discharge
 inlet) falls back to the standalone reduction and shows `cfl` where the example
-above shows `cfl_next`. Under MPI the ranks agree on that choice by reduction,
-because the two schemes post different collectives.
+above shows `cfl_next`. The ghost ring of `GEOSWE_RING_ETA` and `GEOSWE_RING_BC` is
+not one of these: it writes ghost cells only, which the reduction skips. Under MPI
+the ranks agree on that choice by reduction, because the two schemes post different
+collectives.
 
 A two-rank run with the halo overlapping compute gives the other shape, from the
 same solver:

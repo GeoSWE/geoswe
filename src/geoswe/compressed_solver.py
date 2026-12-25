@@ -711,7 +711,15 @@ class CompressedStepper:
                          np.float32(self.h_min), np.float32(self.vcap), np.int32(self.use_quad)))
 
     def dt_from_lam(self, lam_max):
-        """Same host arithmetic as cfl_dt(), from a lambda reduced inside the fused step."""
+        """Time step of a reduced wave speed, from cfl_dt() or from inside the fused step."""
+        # a NaN/Inf lam wins the atomicMax bit-compare, but NaN would
+        # sail through the floor test below and give dt=NaN -- the loop would
+        # then exit as a "completed" run. Return the dt=0.0 sentinel: under MPI
+        # the allreduce(MIN) propagates 0.0 to every rank so ALL ranks raise
+        # together in _step_loop (collective-safe; finite lam can never give
+        # dt == 0.0).
+        if not (lam_max == lam_max and lam_max < float("inf")):
+            return 0.0
         lam_floor = (self.g*self.h_min)**0.5
         if lam_max < lam_floor:
             lam_max = lam_floor
@@ -732,20 +740,7 @@ class CompressedStepper:
                       (q0, q1, q2, inv_sig, self.is_active, np.int32(self.N),
                        np.float32(self.g), np.float32(self.h_min), np.float32(self.h_min_cfl),
                        self._cfl_bits))
-        lam_max = float(self._cfl_bits.view(cp.float32)[0])
-        # a NaN/Inf lam wins the atomicMax bit-compare, but NaN would
-        # sail through the floor test below and give dt=NaN -- the loop would
-        # then exit as a "completed" run. Return the dt=0.0 sentinel: under MPI
-        # the allreduce(MIN) propagates 0.0 to every rank so ALL ranks raise
-        # together in _step_loop (collective-safe; finite lam can never give
-        # dt == 0.0).
-        if not (lam_max == lam_max and lam_max < float("inf")):
-            return 0.0
-        lam_floor = (self.g*self.h_min)**0.5
-        if lam_max < lam_floor:
-            lam_max = lam_floor
-        dt = self.cfl * self.dx / (lam_max + 1e-12)
-        return dt if self.dt_max is None else min(dt, self.dt_max)
+        return self.dt_from_lam(float(self._cfl_bits.view(cp.float32)[0]))
 
     def rhs(self, q0, q1, q2, sig_f, bed_f, region_mode=0, fill=True):
         """Evaluate the SRM-HLLC residual ``(r0, r1, r2)`` over the stored cells.
@@ -2096,16 +2091,16 @@ def _step_loop(st, *, q0, q1, q2, bed_f, sig_f, mcls_f, m_tab, inv_sig_f,
     # CFL fusion: the fused kernels reduce the next step's lambda while writing the state, so
     # the standalone CFL pass is skipped and the dt reduction is posted at the END of the step
     # (completed after the next step's halo pack). Exact only when nothing modifies the active
-    # state between the fused update and the next residual -> off if any such stage is on.
+    # state between the fused update and the next residual -> off if any such stage is on. The
+    # ghost ring (_rs, _re, _uk) does not count: it writes ghost cells, which the CFL skips.
     _cfl_fused = (_fstep and st._fcfl and not infil_on and not (sponge_on and sp_n) and not ring_on
                   and not ga_drain_on and not clamp_on and not drain_on and not (_hcap > 0.0)
-                  and not _infl and _rs is None and _re is None and _uk is None)   # release: ring stage/extrap = ghost stage
+                  and not _infl)
     # SWE_FLAT_CFL_EARLY=1: same idea without touching the hot kernel -- run the standalone
     # CFL kernel at the END of the step on the new state and post the dt reduction at once.
     _cfl_early = (not _cfl_fused and _fstep and os.environ.get("SWE_FLAT_CFL_EARLY", "0") == "1"
                   and not infil_on and not (sponge_on and sp_n) and not ring_on and not ga_drain_on
-                  and not clamp_on and not drain_on and not (_hcap > 0.0) and not _infl
-                  and _rs is None and _re is None and _uk is None)   # release: ring stage/extrap = ghost stage
+                  and not clamp_on and not drain_on and not (_hcap > 0.0) and not _infl)
     if comm is not None and comm.size > 1:
         # Every flag above is rank-local (a sponge, ring, clamp, drain or inlet can live on a
         # subset of ranks), but the two schemes post DIFFERENT collectives: fused/early posts an
@@ -2367,6 +2362,12 @@ def _step_loop(st, *, q0, q1, q2, bed_f, sig_f, mcls_f, m_tab, inv_sig_f,
             _ov = q0 > cp.float32(_hcap)                      # (capping h alone inflates u=hu/h -> worse CFL)
             q0[_ov] = cp.float32(_hcap); q1[_ov] = cp.float32(0.0); q2[_ov] = cp.float32(0.0)
         _ph("forcings", _t0, _PA)
+        # A dt reduced at the end of the previous step (fused or early CFL) comes here unchecked:
+        # 0.0 is the non-finite-lam sentinel (see dt_from_lam).
+        if not (_cached_dt > 0.0):
+            raise FloatingPointError(
+                f"cfl_dt: non-finite max wave speed at t={t:.3f}s "
+                f"(step {steps}) -- fp32 NaN/Inf in the state; check forcing/inputs")
         if dt_min > 0.0 and _cached_dt is not None and _cached_dt < dt_min:
             raise RuntimeError(
                 f"the time step collapsed to {_cached_dt:.6g}s, below dt_min={dt_min:g}s, at "

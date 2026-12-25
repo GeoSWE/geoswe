@@ -106,6 +106,15 @@ promise below.
   `tests/test_gpu_dense_no_host_sync.py` records fixed-dt steps as a stream-captured graph,
   which any synchronisation inside `step()` makes fail, and requires the replay to give the
   bytes of the steps launched one by one.
+- A compressed run with a ghost ring (`GEOSWE_RING_ETA`, `GEOSWE_RING_BC`) gets its next time
+  step from the fused step instead of from one more pass over all cells. The ring writes ghost
+  cells only, which the CFL reduction skips, so it never had to switch the fused CFL off. One
+  step of the 3 m benchmark goes from 9.14 to 8.37 ms on an H100 and from 11.70 to 9.66 ms on an
+  L40S (active cells), and from 14.25 to 12.90 ms and 18.10 to 14.83 ms (all cells), with the
+  same bytes in every depth.
+- A state that turns non-finite during a run with the fused CFL stops the run, as it already did
+  with the standalone reduction. The fused reduction handed its time step over unchecked: the
+  run ended in the next step as a completed one, with every cell non-finite.
 
 ## [1.1.1] - 2026-10-06
 
